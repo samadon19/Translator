@@ -111,7 +111,7 @@ export function useHealthCheck<
 }
 
 /**
- * @summary Extract text and sentences from an Arabic image (no word breakdown)
+ * @summary Extract text and sentences from an Arabic image with English and Urdu translations
  */
 export const getAnalyzeArabicImageUrl = () => {
   return `/api/translate/analyze`;
@@ -174,7 +174,7 @@ export type AnalyzeArabicImageMutationBody = BodyType<AnalyzeArabicImageBody>;
 export type AnalyzeArabicImageMutationError = ErrorType<ApiError>;
 
 /**
- * @summary Extract text and sentences from an Arabic image (no word breakdown)
+ * @summary Extract text and sentences from an Arabic image with English and Urdu translations
  */
 export const useAnalyzeArabicImage = <
   TError = ErrorType<ApiError>,
@@ -197,7 +197,7 @@ export const useAnalyzeArabicImage = <
 };
 
 /**
- * @summary Get word-by-word breakdown for a single Arabic sentence
+ * @summary Get word-by-word breakdown for a single Arabic sentence in English and Urdu
  */
 export const getAnalyzeArabicWordsUrl = () => {
   return `/api/translate/words`;
@@ -260,7 +260,7 @@ export type AnalyzeArabicWordsMutationBody = BodyType<AnalyzeArabicWordsBody>;
 export type AnalyzeArabicWordsMutationError = ErrorType<ApiError>;
 
 /**
- * @summary Get word-by-word breakdown for a single Arabic sentence
+ * @summary Get word-by-word breakdown for a single Arabic sentence in English and Urdu
  */
 export const useAnalyzeArabicWords = <
   TError = ErrorType<ApiError>,

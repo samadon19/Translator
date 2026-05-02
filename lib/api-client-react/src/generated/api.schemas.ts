@@ -30,6 +30,8 @@ export interface ArabicWord {
   transliteration: string;
   /** English translation of the word */
   english: string;
+  /** Urdu translation of the word */
+  urdu: string;
   /** Part of speech (noun, verb, adjective, etc.) */
   partOfSpeech: string;
 }
@@ -39,8 +41,12 @@ export interface ArabicSentence {
   arabic: string;
   /** English translation of the full sentence */
   englishTranslation: string;
-  /** Contextual explanation of the sentence */
-  contextualExplanation: string;
+  /** Urdu translation of the full sentence */
+  urduTranslation: string;
+  /** Contextual explanation in English */
+  englishExplanation: string;
+  /** Contextual explanation in Urdu */
+  urduExplanation: string;
 }
 
 export interface ArabicAnalysisResult {
@@ -48,8 +54,10 @@ export interface ArabicAnalysisResult {
   fullText: string;
   /** Sentence-by-sentence analysis */
   sentences: ArabicSentence[];
-  /** Overall context and summary of the text */
-  overallContext: string;
+  /** Overall context and summary in English */
+  overallContextEnglish: string;
+  /** Overall context and summary in Urdu */
+  overallContextUrdu: string;
 }
 
 export interface ArabicWordsResult {

@@ -16,7 +16,7 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * @summary Extract text and sentences from an Arabic image (no word breakdown)
+ * @summary Extract text and sentences from an Arabic image with English and Urdu translations
  */
 export const AnalyzeArabicImageBody = zod.object({
   imageBase64: zod.string().describe("Base64-encoded image data"),
@@ -36,19 +36,28 @@ export const AnalyzeArabicImageResponse = zod.object({
         englishTranslation: zod
           .string()
           .describe("English translation of the full sentence"),
-        contextualExplanation: zod
+        urduTranslation: zod
           .string()
-          .describe("Contextual explanation of the sentence"),
+          .describe("Urdu translation of the full sentence"),
+        englishExplanation: zod
+          .string()
+          .describe("Contextual explanation in English"),
+        urduExplanation: zod
+          .string()
+          .describe("Contextual explanation in Urdu"),
       }),
     )
     .describe("Sentence-by-sentence analysis"),
-  overallContext: zod
+  overallContextEnglish: zod
     .string()
-    .describe("Overall context and summary of the text"),
+    .describe("Overall context and summary in English"),
+  overallContextUrdu: zod
+    .string()
+    .describe("Overall context and summary in Urdu"),
 });
 
 /**
- * @summary Get word-by-word breakdown for a single Arabic sentence
+ * @summary Get word-by-word breakdown for a single Arabic sentence in English and Urdu
  */
 export const AnalyzeArabicWordsBody = zod.object({
   sentence: zod
@@ -67,6 +76,7 @@ export const AnalyzeArabicWordsResponse = zod.object({
         .string()
         .describe("Phonetic transliteration in English"),
       english: zod.string().describe("English translation of the word"),
+      urdu: zod.string().describe("Urdu translation of the word"),
       partOfSpeech: zod
         .string()
         .describe("Part of speech (noun, verb, adjective, etc.)"),

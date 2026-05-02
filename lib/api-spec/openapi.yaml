@@ -30,7 +30,7 @@ paths:
     post:
       operationId: analyzeArabicImage
       tags: [translate]
-      summary: Extract text and sentences from an Arabic image (no word breakdown)
+      summary: Extract text and sentences from an Arabic image with English and Urdu translations
       requestBody:
         required: true
         content:
@@ -60,7 +60,7 @@ paths:
     post:
       operationId: analyzeArabicWords
       tags: [translate]
-      summary: Get word-by-word breakdown for a single Arabic sentence
+      summary: Get word-by-word breakdown for a single Arabic sentence in English and Urdu
       requestBody:
         required: true
         content:
@@ -131,6 +131,9 @@ components:
         english:
           type: string
           description: English translation of the word
+        urdu:
+          type: string
+          description: Urdu translation of the word
         partOfSpeech:
           type: string
           description: Part of speech (noun, verb, adjective, etc.)
@@ -138,6 +141,7 @@ components:
         - arabic
         - transliteration
         - english
+        - urdu
         - partOfSpeech
     ArabicSentence:
       type: object
@@ -148,13 +152,21 @@ components:
         englishTranslation:
           type: string
           description: English translation of the full sentence
-        contextualExplanation:
+        urduTranslation:
           type: string
-          description: Contextual explanation of the sentence
+          description: Urdu translation of the full sentence
+        englishExplanation:
+          type: string
+          description: Contextual explanation in English
+        urduExplanation:
+          type: string
+          description: Contextual explanation in Urdu
       required:
         - arabic
         - englishTranslation
-        - contextualExplanation
+        - urduTranslation
+        - englishExplanation
+        - urduExplanation
     ArabicAnalysisResult:
       type: object
       properties:
@@ -166,13 +178,17 @@ components:
           items:
             $ref: "#/components/schemas/ArabicSentence"
           description: Sentence-by-sentence analysis
-        overallContext:
+        overallContextEnglish:
           type: string
-          description: Overall context and summary of the text
+          description: Overall context and summary in English
+        overallContextUrdu:
+          type: string
+          description: Overall context and summary in Urdu
       required:
         - fullText
         - sentences
-        - overallContext
+        - overallContextEnglish
+        - overallContextUrdu
     ArabicWordsResult:
       type: object
       properties:

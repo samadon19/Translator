@@ -4,7 +4,7 @@ import { AnalyzeArabicImageBody, AnalyzeArabicWordsBody } from "@workspace/api-z
 
 const router = Router();
 
-// Stage 1: Extract full text + sentences (no word breakdown — keeps response small)
+// Stage 1: Extract full text + sentences with English & Urdu translations
 router.post("/translate/analyze", async (req, res) => {
   const parsed = AnalyzeArabicImageBody.safeParse(req.body);
   if (!parsed.success) {
@@ -14,27 +14,31 @@ router.post("/translate/analyze", async (req, res) => {
 
   const { imageBase64, mimeType } = parsed.data;
 
-  const prompt = `You are an Arabic language expert. Analyze the Arabic text in this image.
+  const prompt = `You are an expert in Arabic, English, and Urdu. Analyze the Arabic text in this image.
 
 Return ONLY this JSON object — no markdown, no extra text:
 
 {
   "fullText": "the complete Arabic text extracted from the image",
-  "overallContext": "2-3 sentence summary explaining what this text is about, its tone, and context",
+  "overallContextEnglish": "2-3 sentence summary in English: what this text is about, its tone and context",
+  "overallContextUrdu": "2-3 جملوں میں اردو میں خلاصہ: یہ متن کس بارے میں ہے، اس کا لہجہ اور سیاق و سباق",
   "sentences": [
     {
       "arabic": "one Arabic sentence",
-      "englishTranslation": "its natural English translation",
-      "contextualExplanation": "1-2 sentences: key meaning, cultural or linguistic note"
+      "englishTranslation": "natural English translation",
+      "urduTranslation": "قدرتی اردو ترجمہ",
+      "englishExplanation": "1-2 sentences in English: key meaning, cultural or linguistic note",
+      "urduExplanation": "1-2 جملے اردو میں: اہم معنی، ثقافتی یا لسانی نکتہ"
     }
   ]
 }
 
 Rules:
 - Extract ALL visible Arabic text
-- Split into logical sentences (by punctuation or natural breaks)
-- Keep contextualExplanation to 1-2 sentences
-- Do NOT include word arrays — sentence-level only
+- Split into logical sentences by punctuation or natural breaks
+- Keep explanations to 1-2 sentences each
+- Urdu must be written in Nastaliq script (standard Urdu)
+- Do NOT include word arrays
 - Return ONLY the JSON`;
 
   try {
@@ -81,7 +85,7 @@ Rules:
   }
 });
 
-// Stage 2: Word-by-word breakdown for a single sentence (called lazily per sentence)
+// Stage 2: Word-by-word breakdown with English + Urdu per word (lazy, per sentence)
 router.post("/translate/words", async (req, res) => {
   const parsed = AnalyzeArabicWordsBody.safeParse(req.body);
   if (!parsed.success) {
@@ -91,7 +95,7 @@ router.post("/translate/words", async (req, res) => {
 
   const { sentence, context } = parsed.data;
 
-  const prompt = `You are an Arabic language expert. Break down this Arabic sentence word by word.
+  const prompt = `You are an expert in Arabic, English, and Urdu. Break down this Arabic sentence word by word.
 
 Sentence: ${sentence}
 Context: ${context}
@@ -101,25 +105,25 @@ Return ONLY this JSON — no markdown, no extra text:
 {
   "words": [
     {
-      "arabic": "the word",
-      "transliteration": "phonetic in English (e.g. Alhamdu, lillahi)",
+      "arabic": "the word as it appears",
+      "transliteration": "phonetic English (e.g. Bismi, Allahi, Ar-Rahmani)",
       "english": "English meaning",
+      "urdu": "اردو معنی",
       "partOfSpeech": "noun|verb|adjective|adverb|preposition|conjunction|pronoun|particle|article"
     }
   ]
 }
 
-Include every word in the sentence in order. Return ONLY the JSON.`;
+Rules:
+- Include every word in order
+- Urdu meanings must be in Nastaliq script
+- Keep fields brief and precise
+- Return ONLY the JSON`;
 
   try {
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: prompt }],
-        },
-      ],
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
         responseMimeType: "application/json",
         maxOutputTokens: 8192,
