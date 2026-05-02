@@ -270,6 +270,7 @@ function SentenceCard({ sentence, index, overallContext }: { sentence: ArabicSen
                           <thead>
                             <tr className="bg-primary/5 text-muted-foreground text-xs">
                               <th className="py-2.5 px-3 font-medium text-right">Arabic</th>
+                              <th className="py-2.5 px-3 font-medium text-right">Root جذر</th>
                               <th className="py-2.5 px-3 font-medium">Transliteration</th>
                               <th className="py-2.5 px-3 font-medium">English</th>
                               <th className="py-2.5 px-3 font-medium text-right">اردو</th>
@@ -280,6 +281,13 @@ function SentenceCard({ sentence, index, overallContext }: { sentence: ArabicSen
                             {words.map((word, wIdx) => (
                               <tr key={wIdx} className="border-t border-border/30 hover:bg-black/[0.02]" data-testid={`row-word-${index}-${wIdx}`}>
                                 <td className="py-3 px-3 font-arabic text-xl text-right" dir="rtl">{word.arabic}</td>
+                                <td className="py-3 px-3 text-right" dir="rtl">
+                                  {word.root ? (
+                                    <span className="font-arabic text-base text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 tracking-wide">{word.root}</span>
+                                  ) : (
+                                    <span className="text-muted-foreground/40 text-xs">—</span>
+                                  )}
+                                </td>
                                 <td className="py-3 px-3 text-foreground/60 font-mono text-xs">{word.transliteration}</td>
                                 <td className="py-3 px-3 font-medium text-sm">{word.english}</td>
                                 <td className="py-3 px-3 font-urdu text-sm text-right" dir="rtl">{word.urdu}</td>

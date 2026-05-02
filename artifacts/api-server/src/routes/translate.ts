@@ -112,6 +112,7 @@ Return ONLY this JSON — no markdown, no extra text:
   "words": [
     {
       "arabic": "word as it appears",
+      "root": "Arabic root letters separated by hyphens e.g. ك-ت-ب, or empty string for particles/pronouns/prepositions with no derivational root",
       "transliteration": "phonetic English",
       "english": "English meaning",
       "urdu": "اردو معنی",
@@ -122,6 +123,7 @@ Return ONLY this JSON — no markdown, no extra text:
 
 Rules:
 - Include every word of the sentence in order
+- For "root": use Arabic letters separated by "-" (e.g. ك-ت-ب for كتب). Use "" for words with no true trilateral/quadrilateral root (conjunctions, prepositions, pronouns, particles)
 - Urdu in Nastaliq script
 - Return ONLY the JSON`;
 

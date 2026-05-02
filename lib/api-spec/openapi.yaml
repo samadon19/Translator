@@ -128,6 +128,9 @@ components:
       properties:
         arabic:
           type: string
+        root:
+          type: string
+          description: Arabic root letters (جذر), e.g. ك-ت-ب. Empty string if not applicable (particles, pronouns etc.)
         transliteration:
           type: string
         english:
@@ -138,6 +141,7 @@ components:
           type: string
       required:
         - arabic
+        - root
         - transliteration
         - english
         - urdu

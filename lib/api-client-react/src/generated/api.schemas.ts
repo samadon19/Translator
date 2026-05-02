@@ -25,6 +25,8 @@ export interface AnalyzeSentenceDetailBody {
 
 export interface ArabicWord {
   arabic: string;
+  /** Arabic root letters (جذر), e.g. ك-ت-ب. Empty string if not applicable (particles, pronouns etc.) */
+  root: string;
   transliteration: string;
   english: string;
   urdu: string;

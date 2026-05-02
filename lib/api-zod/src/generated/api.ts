@@ -58,6 +58,11 @@ export const AnalyzeSentenceDetailResponse = zod.object({
   words: zod.array(
     zod.object({
       arabic: zod.string(),
+      root: zod
+        .string()
+        .describe(
+          "Arabic root letters (جذر), e.g. ك-ت-ب. Empty string if not applicable (particles, pronouns etc.)",
+        ),
       transliteration: zod.string(),
       english: zod.string(),
       urdu: zod.string(),
