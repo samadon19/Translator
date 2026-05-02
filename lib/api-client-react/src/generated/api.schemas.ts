@@ -16,51 +16,45 @@ export interface AnalyzeArabicImageBody {
   mimeType: string;
 }
 
-export interface AnalyzeArabicWordsBody {
-  /** The Arabic sentence to analyze word by word */
+export interface AnalyzeSentenceDetailBody {
+  /** The Arabic sentence to analyze in depth */
   sentence: string;
-  /** Overall context of the text for better translation accuracy */
+  /** Overall context of the source text */
   context: string;
 }
 
 export interface ArabicWord {
-  /** The Arabic word */
   arabic: string;
-  /** Phonetic transliteration in English */
   transliteration: string;
-  /** English translation of the word */
   english: string;
-  /** Urdu translation of the word */
   urdu: string;
-  /** Part of speech (noun, verb, adjective, etc.) */
   partOfSpeech: string;
 }
 
 export interface ArabicSentence {
-  /** The full Arabic sentence */
+  /** The Arabic sentence */
   arabic: string;
-  /** English translation of the full sentence */
+  /** English translation */
   englishTranslation: string;
-  /** Urdu translation of the full sentence */
-  urduTranslation: string;
-  /** Contextual explanation in English */
-  englishExplanation: string;
-  /** Contextual explanation in Urdu */
-  urduExplanation: string;
 }
 
 export interface ArabicAnalysisResult {
-  /** The full extracted Arabic text from the image */
+  /** Complete Arabic text from the image */
   fullText: string;
-  /** Sentence-by-sentence analysis */
-  sentences: ArabicSentence[];
-  /** Overall context and summary in English */
+  /** 2-3 sentence English summary */
   overallContextEnglish: string;
-  /** Overall context and summary in Urdu */
+  /** 2-3 sentence Urdu summary */
   overallContextUrdu: string;
+  sentences: ArabicSentence[];
 }
 
-export interface ArabicWordsResult {
+export interface SentenceDetail {
+  /** Urdu translation of the sentence */
+  urduTranslation: string;
+  /** 1-2 sentence contextual explanation in English */
+  englishExplanation: string;
+  /** 1-2 sentence contextual explanation in Urdu */
+  urduExplanation: string;
   words: ArabicWord[];
 }
 

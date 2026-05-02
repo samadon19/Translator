@@ -16,7 +16,8 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * @summary Extract text and sentences from an Arabic image with English and Urdu translations
+ * @summary Fast extraction — full text, overall context (EN+UR), and sentences with Arabic + English translation only. No word breakdown, no Urdu per sentence.
+
  */
 export const AnalyzeArabicImageBody = zod.object({
   imageBase64: zod.string().describe("Base64-encoded image data"),
@@ -26,60 +27,41 @@ export const AnalyzeArabicImageBody = zod.object({
 });
 
 export const AnalyzeArabicImageResponse = zod.object({
-  fullText: zod
-    .string()
-    .describe("The full extracted Arabic text from the image"),
-  sentences: zod
-    .array(
-      zod.object({
-        arabic: zod.string().describe("The full Arabic sentence"),
-        englishTranslation: zod
-          .string()
-          .describe("English translation of the full sentence"),
-        urduTranslation: zod
-          .string()
-          .describe("Urdu translation of the full sentence"),
-        englishExplanation: zod
-          .string()
-          .describe("Contextual explanation in English"),
-        urduExplanation: zod
-          .string()
-          .describe("Contextual explanation in Urdu"),
-      }),
-    )
-    .describe("Sentence-by-sentence analysis"),
-  overallContextEnglish: zod
-    .string()
-    .describe("Overall context and summary in English"),
-  overallContextUrdu: zod
-    .string()
-    .describe("Overall context and summary in Urdu"),
+  fullText: zod.string().describe("Complete Arabic text from the image"),
+  overallContextEnglish: zod.string().describe("2-3 sentence English summary"),
+  overallContextUrdu: zod.string().describe("2-3 sentence Urdu summary"),
+  sentences: zod.array(
+    zod.object({
+      arabic: zod.string().describe("The Arabic sentence"),
+      englishTranslation: zod.string().describe("English translation"),
+    }),
+  ),
 });
 
 /**
- * @summary Get word-by-word breakdown for a single Arabic sentence in English and Urdu
+ * @summary Deep analysis for a single sentence — Urdu translation, English + Urdu explanations, and word-by-word breakdown. Called lazily on expand.
+
  */
-export const AnalyzeArabicWordsBody = zod.object({
-  sentence: zod
-    .string()
-    .describe("The Arabic sentence to analyze word by word"),
-  context: zod
-    .string()
-    .describe("Overall context of the text for better translation accuracy"),
+export const AnalyzeSentenceDetailBody = zod.object({
+  sentence: zod.string().describe("The Arabic sentence to analyze in depth"),
+  context: zod.string().describe("Overall context of the source text"),
 });
 
-export const AnalyzeArabicWordsResponse = zod.object({
+export const AnalyzeSentenceDetailResponse = zod.object({
+  urduTranslation: zod.string().describe("Urdu translation of the sentence"),
+  englishExplanation: zod
+    .string()
+    .describe("1-2 sentence contextual explanation in English"),
+  urduExplanation: zod
+    .string()
+    .describe("1-2 sentence contextual explanation in Urdu"),
   words: zod.array(
     zod.object({
-      arabic: zod.string().describe("The Arabic word"),
-      transliteration: zod
-        .string()
-        .describe("Phonetic transliteration in English"),
-      english: zod.string().describe("English translation of the word"),
-      urdu: zod.string().describe("Urdu translation of the word"),
-      partOfSpeech: zod
-        .string()
-        .describe("Part of speech (noun, verb, adjective, etc.)"),
+      arabic: zod.string(),
+      transliteration: zod.string(),
+      english: zod.string(),
+      urdu: zod.string(),
+      partOfSpeech: zod.string(),
     }),
   ),
 });

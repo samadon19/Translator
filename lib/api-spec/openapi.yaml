@@ -30,7 +30,9 @@ paths:
     post:
       operationId: analyzeArabicImage
       tags: [translate]
-      summary: Extract text and sentences from an Arabic image with English and Urdu translations
+      summary: >
+        Fast extraction — full text, overall context (EN+UR), and sentences
+        with Arabic + English translation only. No word breakdown, no Urdu per sentence.
       requestBody:
         required: true
         content:
@@ -39,7 +41,7 @@ paths:
               $ref: "#/components/schemas/AnalyzeArabicImageBody"
       responses:
         "200":
-          description: Translation analysis result
+          description: Fast extraction result
           content:
             application/json:
               schema:
@@ -56,24 +58,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
-  /translate/words:
+  /translate/sentence:
     post:
-      operationId: analyzeArabicWords
+      operationId: analyzeSentenceDetail
       tags: [translate]
-      summary: Get word-by-word breakdown for a single Arabic sentence in English and Urdu
+      summary: >
+        Deep analysis for a single sentence — Urdu translation, English + Urdu
+        explanations, and word-by-word breakdown. Called lazily on expand.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AnalyzeArabicWordsBody"
+              $ref: "#/components/schemas/AnalyzeSentenceDetailBody"
       responses:
         "200":
-          description: Word-by-word analysis of the sentence
+          description: Full sentence detail
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ArabicWordsResult"
+                $ref: "#/components/schemas/SentenceDetail"
         "400":
           description: Bad request
           content:
@@ -107,15 +111,15 @@ components:
       required:
         - imageBase64
         - mimeType
-    AnalyzeArabicWordsBody:
+    AnalyzeSentenceDetailBody:
       type: object
       properties:
         sentence:
           type: string
-          description: The Arabic sentence to analyze word by word
+          description: The Arabic sentence to analyze in depth
         context:
           type: string
-          description: Overall context of the text for better translation accuracy
+          description: Overall context of the source text
       required:
         - sentence
         - context
@@ -124,19 +128,14 @@ components:
       properties:
         arabic:
           type: string
-          description: The Arabic word
         transliteration:
           type: string
-          description: Phonetic transliteration in English
         english:
           type: string
-          description: English translation of the word
         urdu:
           type: string
-          description: Urdu translation of the word
         partOfSpeech:
           type: string
-          description: Part of speech (noun, verb, adjective, etc.)
       required:
         - arabic
         - transliteration
@@ -148,55 +147,54 @@ components:
       properties:
         arabic:
           type: string
-          description: The full Arabic sentence
+          description: The Arabic sentence
         englishTranslation:
           type: string
-          description: English translation of the full sentence
-        urduTranslation:
-          type: string
-          description: Urdu translation of the full sentence
-        englishExplanation:
-          type: string
-          description: Contextual explanation in English
-        urduExplanation:
-          type: string
-          description: Contextual explanation in Urdu
+          description: English translation
       required:
         - arabic
         - englishTranslation
-        - urduTranslation
-        - englishExplanation
-        - urduExplanation
     ArabicAnalysisResult:
       type: object
       properties:
         fullText:
           type: string
-          description: The full extracted Arabic text from the image
+          description: Complete Arabic text from the image
+        overallContextEnglish:
+          type: string
+          description: 2-3 sentence English summary
+        overallContextUrdu:
+          type: string
+          description: 2-3 sentence Urdu summary
         sentences:
           type: array
           items:
             $ref: "#/components/schemas/ArabicSentence"
-          description: Sentence-by-sentence analysis
-        overallContextEnglish:
-          type: string
-          description: Overall context and summary in English
-        overallContextUrdu:
-          type: string
-          description: Overall context and summary in Urdu
       required:
         - fullText
-        - sentences
         - overallContextEnglish
         - overallContextUrdu
-    ArabicWordsResult:
+        - sentences
+    SentenceDetail:
       type: object
       properties:
+        urduTranslation:
+          type: string
+          description: Urdu translation of the sentence
+        englishExplanation:
+          type: string
+          description: 1-2 sentence contextual explanation in English
+        urduExplanation:
+          type: string
+          description: 1-2 sentence contextual explanation in Urdu
         words:
           type: array
           items:
             $ref: "#/components/schemas/ArabicWord"
       required:
+        - urduTranslation
+        - englishExplanation
+        - urduExplanation
         - words
     ApiError:
       type: object

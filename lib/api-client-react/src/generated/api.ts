@@ -18,11 +18,11 @@ import type {
 
 import type {
   AnalyzeArabicImageBody,
-  AnalyzeArabicWordsBody,
+  AnalyzeSentenceDetailBody,
   ApiError,
   ArabicAnalysisResult,
-  ArabicWordsResult,
   HealthStatus,
+  SentenceDetail,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -111,7 +111,8 @@ export function useHealthCheck<
 }
 
 /**
- * @summary Extract text and sentences from an Arabic image with English and Urdu translations
+ * @summary Fast extraction — full text, overall context (EN+UR), and sentences with Arabic + English translation only. No word breakdown, no Urdu per sentence.
+
  */
 export const getAnalyzeArabicImageUrl = () => {
   return `/api/translate/analyze`;
@@ -174,7 +175,8 @@ export type AnalyzeArabicImageMutationBody = BodyType<AnalyzeArabicImageBody>;
 export type AnalyzeArabicImageMutationError = ErrorType<ApiError>;
 
 /**
- * @summary Extract text and sentences from an Arabic image with English and Urdu translations
+ * @summary Fast extraction — full text, overall context (EN+UR), and sentences with Arabic + English translation only. No word breakdown, no Urdu per sentence.
+
  */
 export const useAnalyzeArabicImage = <
   TError = ErrorType<ApiError>,
@@ -197,42 +199,43 @@ export const useAnalyzeArabicImage = <
 };
 
 /**
- * @summary Get word-by-word breakdown for a single Arabic sentence in English and Urdu
+ * @summary Deep analysis for a single sentence — Urdu translation, English + Urdu explanations, and word-by-word breakdown. Called lazily on expand.
+
  */
-export const getAnalyzeArabicWordsUrl = () => {
-  return `/api/translate/words`;
+export const getAnalyzeSentenceDetailUrl = () => {
+  return `/api/translate/sentence`;
 };
 
-export const analyzeArabicWords = async (
-  analyzeArabicWordsBody: AnalyzeArabicWordsBody,
+export const analyzeSentenceDetail = async (
+  analyzeSentenceDetailBody: AnalyzeSentenceDetailBody,
   options?: RequestInit,
-): Promise<ArabicWordsResult> => {
-  return customFetch<ArabicWordsResult>(getAnalyzeArabicWordsUrl(), {
+): Promise<SentenceDetail> => {
+  return customFetch<SentenceDetail>(getAnalyzeSentenceDetailUrl(), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(analyzeArabicWordsBody),
+    body: JSON.stringify(analyzeSentenceDetailBody),
   });
 };
 
-export const getAnalyzeArabicWordsMutationOptions = <
+export const getAnalyzeSentenceDetailMutationOptions = <
   TError = ErrorType<ApiError>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof analyzeArabicWords>>,
+    Awaited<ReturnType<typeof analyzeSentenceDetail>>,
     TError,
-    { data: BodyType<AnalyzeArabicWordsBody> },
+    { data: BodyType<AnalyzeSentenceDetailBody> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof analyzeArabicWords>>,
+  Awaited<ReturnType<typeof analyzeSentenceDetail>>,
   TError,
-  { data: BodyType<AnalyzeArabicWordsBody> },
+  { data: BodyType<AnalyzeSentenceDetailBody> },
   TContext
 > => {
-  const mutationKey = ["analyzeArabicWords"];
+  const mutationKey = ["analyzeSentenceDetail"];
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
@@ -242,42 +245,44 @@ export const getAnalyzeArabicWordsMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof analyzeArabicWords>>,
-    { data: BodyType<AnalyzeArabicWordsBody> }
+    Awaited<ReturnType<typeof analyzeSentenceDetail>>,
+    { data: BodyType<AnalyzeSentenceDetailBody> }
   > = (props) => {
     const { data } = props ?? {};
 
-    return analyzeArabicWords(data, requestOptions);
+    return analyzeSentenceDetail(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type AnalyzeArabicWordsMutationResult = NonNullable<
-  Awaited<ReturnType<typeof analyzeArabicWords>>
+export type AnalyzeSentenceDetailMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeSentenceDetail>>
 >;
-export type AnalyzeArabicWordsMutationBody = BodyType<AnalyzeArabicWordsBody>;
-export type AnalyzeArabicWordsMutationError = ErrorType<ApiError>;
+export type AnalyzeSentenceDetailMutationBody =
+  BodyType<AnalyzeSentenceDetailBody>;
+export type AnalyzeSentenceDetailMutationError = ErrorType<ApiError>;
 
 /**
- * @summary Get word-by-word breakdown for a single Arabic sentence in English and Urdu
+ * @summary Deep analysis for a single sentence — Urdu translation, English + Urdu explanations, and word-by-word breakdown. Called lazily on expand.
+
  */
-export const useAnalyzeArabicWords = <
+export const useAnalyzeSentenceDetail = <
   TError = ErrorType<ApiError>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof analyzeArabicWords>>,
+    Awaited<ReturnType<typeof analyzeSentenceDetail>>,
     TError,
-    { data: BodyType<AnalyzeArabicWordsBody> },
+    { data: BodyType<AnalyzeSentenceDetailBody> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationResult<
-  Awaited<ReturnType<typeof analyzeArabicWords>>,
+  Awaited<ReturnType<typeof analyzeSentenceDetail>>,
   TError,
-  { data: BodyType<AnalyzeArabicWordsBody> },
+  { data: BodyType<AnalyzeSentenceDetailBody> },
   TContext
 > => {
-  return useMutation(getAnalyzeArabicWordsMutationOptions(options));
+  return useMutation(getAnalyzeSentenceDetailMutationOptions(options));
 };
