@@ -13,36 +13,35 @@ router.post("/translate/analyze", async (req, res) => {
 
   const { imageBase64, mimeType } = parsed.data;
 
-  const prompt = `You are an expert Arabic language translator and linguist. Analyze the Arabic text in this image and provide a detailed breakdown.
+  const prompt = `You are an Arabic language expert. Analyze the Arabic text in this image.
 
-Return a JSON object with this exact structure:
+Return ONLY a compact JSON object. Be concise — short explanations, essential words only.
+
 {
-  "fullText": "the complete Arabic text extracted from the image",
-  "overallContext": "a paragraph explaining the overall context and meaning of the text",
+  "fullText": "complete Arabic text from image",
+  "overallContext": "2-3 sentence summary of meaning and context",
   "sentences": [
     {
-      "arabic": "the Arabic sentence",
-      "englishTranslation": "the natural English translation of the sentence",
-      "contextualExplanation": "a detailed explanation of this sentence in context, including cultural nuances, tone, and any important linguistic notes",
+      "arabic": "Arabic sentence",
+      "englishTranslation": "English translation",
+      "contextualExplanation": "1-2 sentences: key meaning, tone, important nuance",
       "words": [
         {
-          "arabic": "the Arabic word",
-          "transliteration": "phonetic pronunciation in English letters",
-          "english": "the English meaning of this word",
-          "partOfSpeech": "noun/verb/adjective/adverb/preposition/conjunction/article/pronoun/particle"
+          "arabic": "word",
+          "transliteration": "phonetic",
+          "english": "meaning",
+          "partOfSpeech": "noun|verb|adj|adv|prep|conj|pronoun|particle"
         }
       ]
     }
   ]
 }
 
-Important instructions:
-- Extract ALL Arabic text visible in the image
-- Break the text into sentences (use periods, question marks, or logical breaks)
-- For each sentence, list EVERY word with its individual translation and transliteration
-- The transliteration should use common phonetic conventions (e.g., ع = ', خ = kh, ش = sh)
-- The contextual explanation should be educational and helpful for someone learning Arabic
-- Return ONLY the JSON object, no markdown code blocks or extra text`;
+Rules:
+- Keep contextualExplanation to 1-2 sentences maximum
+- Include all words per sentence but keep their fields brief
+- If text is very long (more than 5 sentences), analyze the first 5 sentences only and note this in overallContext
+- Return ONLY the JSON, no markdown, no extra text`;
 
   try {
     const response = await ai.models.generateContent({
@@ -67,6 +66,18 @@ Important instructions:
       },
     });
 
+    const finishReason = response.candidates?.[0]?.finishReason;
+    req.log.info({ finishReason }, "Gemini response received");
+
+    if (finishReason === "MAX_TOKENS") {
+      req.log.warn("Gemini response was truncated due to MAX_TOKENS");
+      res.status(500).json({
+        error:
+          "The image contains too much text to analyze at once. Try cropping to a smaller section and analyzing it again.",
+      });
+      return;
+    }
+
     const text = response.text;
     if (!text) {
       res.status(500).json({ error: "No response from AI model" });
@@ -75,17 +86,25 @@ Important instructions:
 
     let result;
     try {
-      result = JSON.parse(text);
-    } catch {
-      req.log.error({ text }, "Failed to parse AI response as JSON");
-      res.status(500).json({ error: "Failed to parse translation result" });
+      const cleaned = text
+        .trim()
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/```\s*$/i, "");
+      result = JSON.parse(cleaned);
+    } catch (parseErr) {
+      req.log.error({ parseErr, textLength: text.length, finishReason }, "Failed to parse AI response as JSON");
+      res.status(500).json({
+        error:
+          "The AI response could not be parsed. The image may contain too much text — try a smaller crop.",
+      });
       return;
     }
 
     res.json(result);
   } catch (err) {
     req.log.error({ err }, "Error analyzing Arabic image");
-    res.status(500).json({ error: "Failed to analyze image" });
+    res.status(500).json({ error: "Failed to analyze image. Please try again." });
   }
 });
 

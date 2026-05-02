@@ -1,11 +1,10 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, Image as ImageIcon, Loader2, X, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
+import { Upload, Image as ImageIcon, Loader2, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { useAnalyzeArabicImage } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ArabicAnalysisResult, ArabicSentence } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { ArabicSentence } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
@@ -68,10 +67,14 @@ export default function Home() {
         },
       },
       {
-        onError: () => {
+        onError: (err: unknown) => {
+          const message =
+            err instanceof Error
+              ? err.message
+              : "There was an error analyzing the image. Please try again.";
           toast({
             title: "Analysis Failed",
-            description: "There was an error analyzing the image. Please try again.",
+            description: message,
             variant: "destructive",
           });
         }
