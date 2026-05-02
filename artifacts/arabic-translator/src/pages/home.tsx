@@ -1,15 +1,34 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, Image as ImageIcon, Loader2, RefreshCw, ChevronDown, ChevronUp, BookOpen } from "lucide-react";
+import { Upload, Image as ImageIcon, Loader2, RefreshCw, ChevronDown, ChevronUp, BookOpen, Search, X } from "lucide-react";
 import { useAnalyzeArabicImage, useAnalyzeSentenceDetail } from "@workspace/api-client-react";
 import type { ArabicSentence, ArabicWord, SentenceDetail } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+
+function Highlight({ text, query }: { text: string; query: string }) {
+  if (!query.trim()) return <>{text}</>;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = text.split(new RegExp(`(${escaped})`, "gi"));
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.toLowerCase() === query.toLowerCase() ? (
+          <mark key={i} className="bg-amber-200 text-amber-900 rounded-sm px-0.5">{part}</mark>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
 
 export default function Home() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<{ base64: string; mimeType: string } | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const analyzeMutation = useAnalyzeArabicImage();
@@ -57,6 +76,7 @@ export default function Home() {
   const handleReset = () => {
     setImagePreview(null);
     setImageFile(null);
+    setSearchQuery("");
     analyzeMutation.reset();
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -158,17 +178,79 @@ export default function Home() {
 
               {/* Sentence cards */}
               <div className="space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                  Sentences — expand for Urdu, explanations &amp; word breakdown
-                </p>
-                {data.sentences.map((sentence, idx) => (
-                  <SentenceCard
-                    key={idx}
-                    sentence={sentence}
-                    index={idx + 1}
-                    overallContext={data.overallContextEnglish}
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary shrink-0">
+                    Sentences — expand for Urdu, explanations &amp; word breakdown
+                  </p>
+                  <span className="text-xs text-muted-foreground shrink-0">
+                    {data.sentences.length} sentence{data.sentences.length !== 1 ? "s" : ""}
+                  </span>
+                </div>
+
+                {/* Search box */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search in Arabic or English…"
+                    className="pl-9 pr-9 h-10 text-sm"
+                    data-testid="input-search"
                   />
-                ))}
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label="Clear search"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Filtered results */}
+                {(() => {
+                  const q = searchQuery.trim().toLowerCase();
+                  const filtered = q
+                    ? data.sentences.filter(
+                        (s) =>
+                          s.arabic.toLowerCase().includes(q) ||
+                          s.englishTranslation.toLowerCase().includes(q)
+                      )
+                    : data.sentences;
+
+                  if (filtered.length === 0) {
+                    return (
+                      <div className="text-center py-12 text-muted-foreground space-y-2">
+                        <Search className="w-8 h-8 mx-auto opacity-30" />
+                        <p className="text-sm">No sentences match <span className="font-medium text-foreground">"{searchQuery}"</span></p>
+                        <button onClick={() => setSearchQuery("")} className="text-xs text-primary hover:underline">Clear search</button>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <>
+                      {q && (
+                        <p className="text-xs text-muted-foreground">
+                          {filtered.length} of {data.sentences.length} sentences match
+                        </p>
+                      )}
+                      {filtered.map((sentence, filteredIdx) => {
+                        const originalIdx = data.sentences.indexOf(sentence);
+                        return (
+                          <SentenceCard
+                            key={originalIdx}
+                            sentence={sentence}
+                            index={originalIdx + 1}
+                            overallContext={data.overallContextEnglish}
+                            searchQuery={searchQuery}
+                          />
+                        );
+                      })}
+                    </>
+                  );
+                })()}
               </div>
             </motion.div>
           )}
@@ -179,7 +261,7 @@ export default function Home() {
   );
 }
 
-function SentenceCard({ sentence, index, overallContext }: { sentence: ArabicSentence; index: number; overallContext: string }) {
+function SentenceCard({ sentence, index, overallContext, searchQuery = "" }: { sentence: ArabicSentence; index: number; overallContext: string; searchQuery?: string }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const detailMutation = useAnalyzeSentenceDetail();
   const { toast } = useToast();
@@ -208,9 +290,9 @@ function SentenceCard({ sentence, index, overallContext }: { sentence: ArabicSen
         <div className="flex items-start gap-3">
           <span className="text-xs font-bold text-primary/30 mt-1 w-5 shrink-0 tabular-nums">#{index}</span>
           <div className="flex-1 min-w-0 space-y-2">
-            <p className="font-arabic text-2xl leading-[2] text-right text-foreground" dir="rtl">{sentence.arabic}</p>
+            <p className="font-arabic text-2xl leading-[2] text-right text-foreground" dir="rtl"><Highlight text={sentence.arabic} query={searchQuery} /></p>
             <p className="text-sm text-muted-foreground font-serif border-l-4 border-primary/25 pl-3 py-0.5 leading-relaxed">
-              {sentence.englishTranslation}
+              <Highlight text={sentence.englishTranslation} query={searchQuery} />
             </p>
           </div>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full mt-1 text-muted-foreground">
