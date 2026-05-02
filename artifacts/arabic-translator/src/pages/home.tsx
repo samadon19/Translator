@@ -1,12 +1,116 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, Image as ImageIcon, Loader2, RefreshCw, ChevronDown, ChevronUp, BookOpen, Search, X, Volume2, Square } from "lucide-react";
+import { Upload, Image as ImageIcon, Loader2, RefreshCw, ChevronDown, ChevronUp, BookOpen, Search, X, Volume2, Square, Settings2 } from "lucide-react";
 import { useAnalyzeArabicImage, useAnalyzeSentenceDetail } from "@workspace/api-client-react";
 import type { ArabicSentence, ArabicWord, SentenceDetail } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+
+const VOICE_KEY = "arabic-translator-voice";
+
+function useArabicVoices() {
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  useEffect(() => {
+    if (!("speechSynthesis" in window)) return;
+    const load = () => {
+      const all = window.speechSynthesis.getVoices();
+      setVoices(all.filter((v) => v.lang.startsWith("ar")));
+    };
+    load();
+    window.speechSynthesis.addEventListener("voiceschanged", load);
+    return () => window.speechSynthesis.removeEventListener("voiceschanged", load);
+  }, []);
+  return voices;
+}
+
+function useSelectedVoice() {
+  const [voiceName, setVoiceNameState] = useState<string>(
+    () => localStorage.getItem(VOICE_KEY) ?? ""
+  );
+  const setVoiceName = (name: string) => {
+    setVoiceNameState(name);
+    localStorage.setItem(VOICE_KEY, name);
+  };
+  return [voiceName, setVoiceName] as const;
+}
+
+function VoiceSelector({ voiceName, setVoiceName }: { voiceName: string; setVoiceName: (v: string) => void }) {
+  const voices = useArabicVoices();
+  const [open, setOpen] = useState(false);
+
+  if (!("speechSynthesis" in window)) return null;
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-2 py-1.5 rounded-md hover:bg-black/5 border border-transparent hover:border-border/50"
+        title="Change voice"
+      >
+        <Settings2 className="w-3.5 h-3.5" />
+        <span className="hidden sm:inline">Voice</span>
+        {voiceName && <span className="hidden sm:inline text-primary font-medium truncate max-w-[120px]">· {voiceName.split(" ")[0]}</span>}
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <>
+            <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+            <motion.div
+              initial={{ opacity: 0, y: -4, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -4, scale: 0.97 }}
+              transition={{ duration: 0.15 }}
+              className="absolute right-0 top-full mt-1 z-20 bg-popover border border-border rounded-xl shadow-lg p-3 min-w-[240px] max-w-[320px]"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-2">Arabic Voice</p>
+
+              {voices.length === 0 ? (
+                <div className="text-xs text-muted-foreground py-3 text-center space-y-1">
+                  <Volume2 className="w-5 h-5 mx-auto opacity-30" />
+                  <p>No Arabic voices found on this device.</p>
+                  <p className="opacity-70">Install an Arabic language pack in your OS settings to unlock voice selection.</p>
+                </div>
+              ) : (
+                <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+                  <label className="flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer hover:bg-black/5 transition-colors">
+                    <input
+                      type="radio"
+                      name="voice"
+                      value=""
+                      checked={voiceName === ""}
+                      onChange={() => { setVoiceName(""); setOpen(false); }}
+                      className="accent-primary"
+                    />
+                    <span className="text-sm text-foreground/80">Default (auto-select)</span>
+                  </label>
+                  {voices.map((v) => (
+                    <label key={v.name} className="flex items-start gap-2 px-2 py-1.5 rounded-lg cursor-pointer hover:bg-black/5 transition-colors">
+                      <input
+                        type="radio"
+                        name="voice"
+                        value={v.name}
+                        checked={voiceName === v.name}
+                        onChange={() => { setVoiceName(v.name); setOpen(false); }}
+                        className="accent-primary mt-0.5"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground leading-snug truncate">{v.name}</p>
+                        <p className="text-xs text-muted-foreground">{v.lang}{v.localService ? " · on-device" : " · network"}</p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 function Highlight({ text, query }: { text: string; query: string }) {
   if (!query.trim()) return <>{text}</>;
@@ -29,6 +133,7 @@ export default function Home() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<{ base64: string; mimeType: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [voiceName, setVoiceName] = useSelectedVoice();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const analyzeMutation = useAnalyzeArabicImage();
@@ -182,9 +287,10 @@ export default function Home() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-primary shrink-0">
                     Sentences — expand for Urdu, explanations &amp; word breakdown
                   </p>
-                  <span className="text-xs text-muted-foreground shrink-0">
-                    {data.sentences.length} sentence{data.sentences.length !== 1 ? "s" : ""}
-                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs text-muted-foreground">{data.sentences.length} sentence{data.sentences.length !== 1 ? "s" : ""}</span>
+                    <VoiceSelector voiceName={voiceName} setVoiceName={setVoiceName} />
+                  </div>
                 </div>
 
                 {/* Search box */}
@@ -245,6 +351,7 @@ export default function Home() {
                             index={originalIdx + 1}
                             overallContext={data.overallContextEnglish}
                             searchQuery={searchQuery}
+                            voiceName={voiceName}
                           />
                         );
                       })}
@@ -261,7 +368,7 @@ export default function Home() {
   );
 }
 
-function SpeakButton({ text, lang = "ar" }: { text: string; lang?: string }) {
+function SpeakButton({ text, lang = "ar", voiceName = "" }: { text: string; lang?: string; voiceName?: string }) {
   const [speaking, setSpeaking] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
@@ -280,8 +387,10 @@ function SpeakButton({ text, lang = "ar" }: { text: string; lang?: string }) {
     utterance.rate = 0.85;
 
     const voices = window.speechSynthesis.getVoices();
-    const arabicVoice = voices.find((v) => v.lang.startsWith("ar"));
-    if (arabicVoice) utterance.voice = arabicVoice;
+    const picked = voiceName
+      ? voices.find((v) => v.name === voiceName)
+      : voices.find((v) => v.lang.startsWith("ar"));
+    if (picked) utterance.voice = picked;
 
     utterance.onstart = () => setSpeaking(true);
     utterance.onend = () => setSpeaking(false);
@@ -309,7 +418,7 @@ function SpeakButton({ text, lang = "ar" }: { text: string; lang?: string }) {
   );
 }
 
-function SentenceCard({ sentence, index, overallContext, searchQuery = "" }: { sentence: ArabicSentence; index: number; overallContext: string; searchQuery?: string }) {
+function SentenceCard({ sentence, index, overallContext, searchQuery = "", voiceName = "" }: { sentence: ArabicSentence; index: number; overallContext: string; searchQuery?: string; voiceName?: string }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const detailMutation = useAnalyzeSentenceDetail();
   const { toast } = useToast();
@@ -344,7 +453,7 @@ function SentenceCard({ sentence, index, overallContext, searchQuery = "" }: { s
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0 mt-1">
-            <SpeakButton text={sentence.arabic} />
+            <SpeakButton text={sentence.arabic} voiceName={voiceName} />
             <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground">
               {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </Button>
