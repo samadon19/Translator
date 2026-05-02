@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Arabic Translator"
+version = "1.0.0"
+id = "artifacts/arabic-translator"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20840
+
+[services.development]
+run = "pnpm --filter @workspace/arabic-translator run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/arabic-translator", "run", "build" ]
+publicDir = "artifacts/arabic-translator/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20840"
+BASE_PATH = "/"

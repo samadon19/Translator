@@ -14,3 +14,49 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Analyze an Arabic image and return word-by-word translations and sentence explanations
+ */
+export const AnalyzeArabicImageBody = zod.object({
+  imageBase64: zod.string().describe("Base64-encoded image data"),
+  mimeType: zod
+    .string()
+    .describe("MIME type of the image (e.g. image\/jpeg, image\/png)"),
+});
+
+export const AnalyzeArabicImageResponse = zod.object({
+  fullText: zod
+    .string()
+    .describe("The full extracted Arabic text from the image"),
+  sentences: zod
+    .array(
+      zod.object({
+        arabic: zod.string().describe("The full Arabic sentence"),
+        englishTranslation: zod
+          .string()
+          .describe("English translation of the full sentence"),
+        contextualExplanation: zod
+          .string()
+          .describe("Detailed contextual explanation of the sentence"),
+        words: zod
+          .array(
+            zod.object({
+              arabic: zod.string().describe("The Arabic word"),
+              transliteration: zod
+                .string()
+                .describe("Phonetic transliteration in English"),
+              english: zod.string().describe("English translation of the word"),
+              partOfSpeech: zod
+                .string()
+                .describe("Part of speech (noun, verb, adjective, etc.)"),
+            }),
+          )
+          .describe("Word-by-word breakdown of this sentence"),
+      }),
+    )
+    .describe("Sentence-by-sentence analysis"),
+  overallContext: zod
+    .string()
+    .describe("Overall context and summary of the text"),
+});

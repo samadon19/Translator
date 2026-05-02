@@ -8,3 +8,45 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface AnalyzeArabicImageBody {
+  /** Base64-encoded image data */
+  imageBase64: string;
+  /** MIME type of the image (e.g. image/jpeg, image/png) */
+  mimeType: string;
+}
+
+export interface ArabicWord {
+  /** The Arabic word */
+  arabic: string;
+  /** Phonetic transliteration in English */
+  transliteration: string;
+  /** English translation of the word */
+  english: string;
+  /** Part of speech (noun, verb, adjective, etc.) */
+  partOfSpeech: string;
+}
+
+export interface ArabicSentence {
+  /** The full Arabic sentence */
+  arabic: string;
+  /** English translation of the full sentence */
+  englishTranslation: string;
+  /** Detailed contextual explanation of the sentence */
+  contextualExplanation: string;
+  /** Word-by-word breakdown of this sentence */
+  words: ArabicWord[];
+}
+
+export interface ArabicAnalysisResult {
+  /** The full extracted Arabic text from the image */
+  fullText: string;
+  /** Sentence-by-sentence analysis */
+  sentences: ArabicSentence[];
+  /** Overall context and summary of the text */
+  overallContext: string;
+}
+
+export interface ApiError {
+  error: string;
+}

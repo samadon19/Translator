@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  AnalyzeArabicImageBody,
+  ApiError,
+  ArabicAnalysisResult,
+  HealthStatus,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +107,89 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Analyze an Arabic image and return word-by-word translations and sentence explanations
+ */
+export const getAnalyzeArabicImageUrl = () => {
+  return `/api/translate/analyze`;
+};
+
+export const analyzeArabicImage = async (
+  analyzeArabicImageBody: AnalyzeArabicImageBody,
+  options?: RequestInit,
+): Promise<ArabicAnalysisResult> => {
+  return customFetch<ArabicAnalysisResult>(getAnalyzeArabicImageUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(analyzeArabicImageBody),
+  });
+};
+
+export const getAnalyzeArabicImageMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeArabicImage>>,
+    TError,
+    { data: BodyType<AnalyzeArabicImageBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeArabicImage>>,
+  TError,
+  { data: BodyType<AnalyzeArabicImageBody> },
+  TContext
+> => {
+  const mutationKey = ["analyzeArabicImage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeArabicImage>>,
+    { data: BodyType<AnalyzeArabicImageBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeArabicImage(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeArabicImageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeArabicImage>>
+>;
+export type AnalyzeArabicImageMutationBody = BodyType<AnalyzeArabicImageBody>;
+export type AnalyzeArabicImageMutationError = ErrorType<ApiError>;
+
+/**
+ * @summary Analyze an Arabic image and return word-by-word translations and sentence explanations
+ */
+export const useAnalyzeArabicImage = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeArabicImage>>,
+    TError,
+    { data: BodyType<AnalyzeArabicImageBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeArabicImage>>,
+  TError,
+  { data: BodyType<AnalyzeArabicImageBody> },
+  TContext
+> => {
+  return useMutation(getAnalyzeArabicImageMutationOptions(options));
+};

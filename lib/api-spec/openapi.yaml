@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: translate
+    description: Arabic translation operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /translate/analyze:
+    post:
+      operationId: analyzeArabicImage
+      tags: [translate]
+      summary: Analyze an Arabic image and return word-by-word translations and sentence explanations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeArabicImageBody"
+      responses:
+        "200":
+          description: Translation analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArabicAnalysisResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +65,82 @@ components:
           type: string
       required:
         - status
-
+    AnalyzeArabicImageBody:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64-encoded image data
+        mimeType:
+          type: string
+          description: MIME type of the image (e.g. image/jpeg, image/png)
+      required:
+        - imageBase64
+        - mimeType
+    ArabicWord:
+      type: object
+      properties:
+        arabic:
+          type: string
+          description: The Arabic word
+        transliteration:
+          type: string
+          description: Phonetic transliteration in English
+        english:
+          type: string
+          description: English translation of the word
+        partOfSpeech:
+          type: string
+          description: Part of speech (noun, verb, adjective, etc.)
+      required:
+        - arabic
+        - transliteration
+        - english
+        - partOfSpeech
+    ArabicSentence:
+      type: object
+      properties:
+        arabic:
+          type: string
+          description: The full Arabic sentence
+        englishTranslation:
+          type: string
+          description: English translation of the full sentence
+        contextualExplanation:
+          type: string
+          description: Detailed contextual explanation of the sentence
+        words:
+          type: array
+          items:
+            $ref: "#/components/schemas/ArabicWord"
+          description: Word-by-word breakdown of this sentence
+      required:
+        - arabic
+        - englishTranslation
+        - contextualExplanation
+        - words
+    ArabicAnalysisResult:
+      type: object
+      properties:
+        fullText:
+          type: string
+          description: The full extracted Arabic text from the image
+        sentences:
+          type: array
+          items:
+            $ref: "#/components/schemas/ArabicSentence"
+          description: Sentence-by-sentence analysis
+        overallContext:
+          type: string
+          description: Overall context and summary of the text
+      required:
+        - fullText
+        - sentences
+        - overallContext
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
