@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, Image as ImageIcon, Loader2, RefreshCw, ChevronDown, ChevronUp, BookOpen, Search, X } from "lucide-react";
+import { Upload, Image as ImageIcon, Loader2, RefreshCw, ChevronDown, ChevronUp, BookOpen, Search, X, Volume2, Square } from "lucide-react";
 import { useAnalyzeArabicImage, useAnalyzeSentenceDetail } from "@workspace/api-client-react";
 import type { ArabicSentence, ArabicWord, SentenceDetail } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -261,6 +261,54 @@ export default function Home() {
   );
 }
 
+function SpeakButton({ text, lang = "ar" }: { text: string; lang?: string }) {
+  const [speaking, setSpeaking] = useState(false);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!("speechSynthesis" in window)) return;
+
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang;
+    utterance.rate = 0.85;
+
+    const voices = window.speechSynthesis.getVoices();
+    const arabicVoice = voices.find((v) => v.lang.startsWith("ar"));
+    if (arabicVoice) utterance.voice = arabicVoice;
+
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+
+    utteranceRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={handleClick}
+      className={`shrink-0 rounded-full transition-colors ${speaking ? "text-primary bg-primary/10 hover:bg-primary/20" : "text-muted-foreground hover:text-primary"}`}
+      title={speaking ? "Stop" : "Listen in Arabic"}
+      data-testid="button-speak"
+    >
+      {speaking ? (
+        <Square className="w-3.5 h-3.5 fill-current" />
+      ) : (
+        <Volume2 className="w-4 h-4" />
+      )}
+    </Button>
+  );
+}
+
 function SentenceCard({ sentence, index, overallContext, searchQuery = "" }: { sentence: ArabicSentence; index: number; overallContext: string; searchQuery?: string }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const detailMutation = useAnalyzeSentenceDetail();
@@ -295,9 +343,12 @@ function SentenceCard({ sentence, index, overallContext, searchQuery = "" }: { s
               <Highlight text={sentence.englishTranslation} query={searchQuery} />
             </p>
           </div>
-          <Button variant="ghost" size="icon" className="shrink-0 rounded-full mt-1 text-muted-foreground">
-            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </Button>
+          <div className="flex items-center gap-1 shrink-0 mt-1">
+            <SpeakButton text={sentence.arabic} />
+            <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground">
+              {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </Button>
+          </div>
         </div>
       </div>
 
