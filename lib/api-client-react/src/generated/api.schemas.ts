@@ -16,6 +16,13 @@ export interface AnalyzeArabicImageBody {
   mimeType: string;
 }
 
+export interface AnalyzeArabicWordsBody {
+  /** The Arabic sentence to analyze word by word */
+  sentence: string;
+  /** Overall context of the text for better translation accuracy */
+  context: string;
+}
+
 export interface ArabicWord {
   /** The Arabic word */
   arabic: string;
@@ -32,10 +39,8 @@ export interface ArabicSentence {
   arabic: string;
   /** English translation of the full sentence */
   englishTranslation: string;
-  /** Detailed contextual explanation of the sentence */
+  /** Contextual explanation of the sentence */
   contextualExplanation: string;
-  /** Word-by-word breakdown of this sentence */
-  words: ArabicWord[];
 }
 
 export interface ArabicAnalysisResult {
@@ -45,6 +50,10 @@ export interface ArabicAnalysisResult {
   sentences: ArabicSentence[];
   /** Overall context and summary of the text */
   overallContext: string;
+}
+
+export interface ArabicWordsResult {
+  words: ArabicWord[];
 }
 
 export interface ApiError {

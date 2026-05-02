@@ -16,7 +16,7 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * @summary Analyze an Arabic image and return word-by-word translations and sentence explanations
+ * @summary Extract text and sentences from an Arabic image (no word breakdown)
  */
 export const AnalyzeArabicImageBody = zod.object({
   imageBase64: zod.string().describe("Base64-encoded image data"),
@@ -38,25 +38,38 @@ export const AnalyzeArabicImageResponse = zod.object({
           .describe("English translation of the full sentence"),
         contextualExplanation: zod
           .string()
-          .describe("Detailed contextual explanation of the sentence"),
-        words: zod
-          .array(
-            zod.object({
-              arabic: zod.string().describe("The Arabic word"),
-              transliteration: zod
-                .string()
-                .describe("Phonetic transliteration in English"),
-              english: zod.string().describe("English translation of the word"),
-              partOfSpeech: zod
-                .string()
-                .describe("Part of speech (noun, verb, adjective, etc.)"),
-            }),
-          )
-          .describe("Word-by-word breakdown of this sentence"),
+          .describe("Contextual explanation of the sentence"),
       }),
     )
     .describe("Sentence-by-sentence analysis"),
   overallContext: zod
     .string()
     .describe("Overall context and summary of the text"),
+});
+
+/**
+ * @summary Get word-by-word breakdown for a single Arabic sentence
+ */
+export const AnalyzeArabicWordsBody = zod.object({
+  sentence: zod
+    .string()
+    .describe("The Arabic sentence to analyze word by word"),
+  context: zod
+    .string()
+    .describe("Overall context of the text for better translation accuracy"),
+});
+
+export const AnalyzeArabicWordsResponse = zod.object({
+  words: zod.array(
+    zod.object({
+      arabic: zod.string().describe("The Arabic word"),
+      transliteration: zod
+        .string()
+        .describe("Phonetic transliteration in English"),
+      english: zod.string().describe("English translation of the word"),
+      partOfSpeech: zod
+        .string()
+        .describe("Part of speech (noun, verb, adjective, etc.)"),
+    }),
+  ),
 });

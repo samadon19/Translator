@@ -30,7 +30,7 @@ paths:
     post:
       operationId: analyzeArabicImage
       tags: [translate]
-      summary: Analyze an Arabic image and return word-by-word translations and sentence explanations
+      summary: Extract text and sentences from an Arabic image (no word breakdown)
       requestBody:
         required: true
         content:
@@ -44,6 +44,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ArabicAnalysisResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /translate/words:
+    post:
+      operationId: analyzeArabicWords
+      tags: [translate]
+      summary: Get word-by-word breakdown for a single Arabic sentence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeArabicWordsBody"
+      responses:
+        "200":
+          description: Word-by-word analysis of the sentence
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArabicWordsResult"
         "400":
           description: Bad request
           content:
@@ -77,6 +107,18 @@ components:
       required:
         - imageBase64
         - mimeType
+    AnalyzeArabicWordsBody:
+      type: object
+      properties:
+        sentence:
+          type: string
+          description: The Arabic sentence to analyze word by word
+        context:
+          type: string
+          description: Overall context of the text for better translation accuracy
+      required:
+        - sentence
+        - context
     ArabicWord:
       type: object
       properties:
@@ -108,17 +150,11 @@ components:
           description: English translation of the full sentence
         contextualExplanation:
           type: string
-          description: Detailed contextual explanation of the sentence
-        words:
-          type: array
-          items:
-            $ref: "#/components/schemas/ArabicWord"
-          description: Word-by-word breakdown of this sentence
+          description: Contextual explanation of the sentence
       required:
         - arabic
         - englishTranslation
         - contextualExplanation
-        - words
     ArabicAnalysisResult:
       type: object
       properties:
@@ -137,6 +173,15 @@ components:
         - fullText
         - sentences
         - overallContext
+    ArabicWordsResult:
+      type: object
+      properties:
+        words:
+          type: array
+          items:
+            $ref: "#/components/schemas/ArabicWord"
+      required:
+        - words
     ApiError:
       type: object
       properties:
