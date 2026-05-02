@@ -63,6 +63,11 @@ export const AnalyzeSentenceDetailResponse = zod.object({
         .describe(
           "Arabic root letters (جذر), e.g. ك-ت-ب. Empty string if not applicable (particles, pronouns etc.)",
         ),
+      rootForm: zod
+        .string()
+        .describe(
+          "Base\/dictionary form of the root (e.g. كَتَبَ for ك-ت-ب). Empty string if no root.",
+        ),
       transliteration: zod.string(),
       english: zod.string(),
       urdu: zod.string(),

@@ -283,7 +283,12 @@ function SentenceCard({ sentence, index, overallContext }: { sentence: ArabicSen
                                 <td className="py-3 px-3 font-arabic text-xl text-right" dir="rtl">{word.arabic}</td>
                                 <td className="py-3 px-3 text-right" dir="rtl">
                                   {word.root ? (
-                                    <span className="font-arabic text-base text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 tracking-wide">{word.root}</span>
+                                    <div className="flex flex-col items-end gap-1">
+                                      {word.rootForm && (
+                                        <span className="font-arabic text-lg text-amber-800 leading-tight">{word.rootForm}</span>
+                                      )}
+                                      <span className="font-arabic text-xs text-amber-600/70 tracking-wide">{word.root}</span>
+                                    </div>
                                   ) : (
                                     <span className="text-muted-foreground/40 text-xs">—</span>
                                   )}

@@ -131,6 +131,9 @@ components:
         root:
           type: string
           description: Arabic root letters (جذر), e.g. ك-ت-ب. Empty string if not applicable (particles, pronouns etc.)
+        rootForm:
+          type: string
+          description: Base/dictionary form of the root (e.g. كَتَبَ for ك-ت-ب). Empty string if no root.
         transliteration:
           type: string
         english:
@@ -142,6 +145,7 @@ components:
       required:
         - arabic
         - root
+        - rootForm
         - transliteration
         - english
         - urdu

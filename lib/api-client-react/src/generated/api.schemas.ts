@@ -27,6 +27,8 @@ export interface ArabicWord {
   arabic: string;
   /** Arabic root letters (جذر), e.g. ك-ت-ب. Empty string if not applicable (particles, pronouns etc.) */
   root: string;
+  /** Base/dictionary form of the root (e.g. كَتَبَ for ك-ت-ب). Empty string if no root. */
+  rootForm: string;
   transliteration: string;
   english: string;
   urdu: string;
