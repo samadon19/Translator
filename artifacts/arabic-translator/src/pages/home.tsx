@@ -529,6 +529,9 @@ function SentenceCard({ sentence, index, overallContext, searchQuery = "", voice
                                       {word.rootForm && (
                                         <span className="font-arabic text-lg text-amber-800 leading-tight">{word.rootForm}</span>
                                       )}
+                                      {typeof (word as { rootForm2?: string }).rootForm2 === "string" && (word as { rootForm2?: string }).rootForm2 && (
+                                        <span className="font-arabic text-sm text-amber-700/80 leading-tight">{(word as { rootForm2?: string }).rootForm2}</span>
+                                      )}
                                       <span className="font-arabic text-xs text-amber-600/70 tracking-wide">{word.root}</span>
                                     </div>
                                   ) : (

@@ -113,7 +113,7 @@ Return ONLY this JSON — no markdown, no extra text:
     {
       "arabic": "word as it appears",
       "root": "Arabic root letters separated by hyphens e.g. ك-ت-ب, or empty string for particles/pronouns/prepositions with no derivational root",
-      "rootForm": "for VERBS: past/present pattern with full diacritics e.g. كَتَبَ / يَكْتُبُ. For NON-VERBS (nouns, adjectives etc.): singular base form with full diacritics e.g. رَحْمَةٌ. Empty string if no root.",
+      "rootForm": "for VERBS: past/present pattern with full diacritics e.g. كَتَبَ / يَكْتُبُ. For NOUNS: singular/plural when useful e.g. كِتَابٌ / كُتُبٌ, otherwise singular base form. For other non-verbs: singular base/dictionary form with full diacritics. Empty string if no root.",
       "transliteration": "phonetic English",
       "english": "English meaning",
       "urdu": "اردو معنی",
@@ -125,7 +125,7 @@ Return ONLY this JSON — no markdown, no extra text:
 Rules:
 - Include every word of the sentence in order
 - For "root": use Arabic letters separated by "-" (e.g. ك-ت-ب for كتب). Use "" for words with no true trilateral/quadrilateral root (conjunctions, prepositions, pronouns, particles)
-- For "rootForm": if partOfSpeech is "verb", provide BOTH past and present forms separated by " / " with full diacritics (e.g. كَتَبَ / يَكْتُبُ, رَحِمَ / يَرْحَمُ, نَصَرَ / يَنْصُرُ). For all other parts of speech with a root, provide the singular base/dictionary form with full diacritics (e.g. رَحْمَةٌ, كِتَابٌ). Use "" when root is ""
+- For "rootForm": if partOfSpeech is "verb", provide BOTH past and present forms separated by " / " with full diacritics (e.g. كَتَبَ / يَكْتُبُ, رَحِمَ / يَرْحَمُ, نَصَرَ / يَنْصُرُ). If partOfSpeech is "noun", provide singular/plural when useful (e.g. كِتَابٌ / كُتُبٌ) or just the singular base form if no clear plural. For adjectives and other non-verbs with a root, provide the singular base/dictionary form with full diacritics (e.g. رَحْمَةٌ, كِتَابٌ). Use "" when root is ""
 - Urdu in Nastaliq script
 - Return ONLY the JSON`;
 
